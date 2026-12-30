@@ -175,7 +175,7 @@ async function renderGallery(slug) {
   const tabs = el("div", { class: "gal-tabs", role: "tablist" });
   const grid = el("div", { class: "gal-grid" });
   const status = el("p", { class: "gal-status", role: "status" });
-  const copyBtn = el("button", { class: "gal-btn", type: "button", text: "Copiar mis favoritas", onclick: copyFavorites });
+  const downloadBtn = el("button", { class: "gal-btn", type: "button", text: "Descargar mis favoritas", onclick: downloadFavorites });
 
   root.replaceChildren(
     el("a", { class: "gal-back", href: "galerias.html", text: "← Todas las galerías" }),
@@ -185,7 +185,7 @@ async function renderGallery(slug) {
         el("p", { class: "gal-meta" }, g.fecha ? `${g.fecha} · ` : "", count),
       ),
       el("div", { class: "gal-actions" },
-        copyBtn,
+        downloadBtn,
         id ? el("a", { class: "gal-btn gal-btn--solid", href: folderUrl(id), target: "_blank", rel: "noopener", text: "Descargar todo" }) : null,
       ),
     ),
@@ -211,7 +211,7 @@ async function renderGallery(slug) {
   count.textContent = `${all.length} ${all.length === 1 ? "foto" : "fotos"}`;
   if (!all.length) return grid.replaceWith(notice("Esta galería está vacía", "Todavía no hay fotos en la carpeta.", false));
 
-  function saveFavs() { store.set(favKey, [...favs]); }
+  function saveFavs() { store.set(favKey, [...favs]); updateDownloadBtn(); }
 
   function renderTabs() {
     const names = ["Todas", ...sections.map((s) => s.name).filter(Boolean), "Favoritas"];
@@ -259,14 +259,74 @@ async function renderGallery(slug) {
     )));
   }
 
-  async function copyFavorites() {
-    const names = all.filter((p) => favs.has(p.id)).map((p) => p.name);
-    if (!names.length) { status.textContent = "Todavía no has marcado favoritas."; return; }
+  // ---------- Descargar solo las favoritas ----------
+  // Una foto se descarga directo; varias, juntas en un .zip con sus archivos originales.
+  let downloading = false;
+
+  function updateDownloadBtn() {
+    downloadBtn.textContent = favs.size ? `Descargar mis favoritas (${favs.size})` : "Descargar mis favoritas";
+    downloadBtn.disabled = downloading || favs.size === 0;
+  }
+
+  function saveBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = el("a", { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  function loadZipLibrary() {
+    if (window.JSZip) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = el("script", { src: "js/vendor/jszip.min.js" });
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("la herramienta para crear el archivo"));
+      document.head.append(script);
+    });
+  }
+
+  async function fetchOriginal(photo) {
+    const res = await fetch(`${API}/${photo.id}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(CFG.apiKey)}`);
+    if (!res.ok) throw new Error(photo.name);
+    return res.blob();
+  }
+
+  async function downloadFavorites() {
+    const chosen = all.filter((p) => favs.has(p.id));
+    if (!chosen.length) { status.textContent = "Toca el ♥ en las fotos que quieras descargar."; return; }
+    downloading = true;
+    updateDownloadBtn();
+    const label = `${chosen.length} ${chosen.length === 1 ? "favorita" : "favoritas"}`;
     try {
-      await navigator.clipboard.writeText(names.join("\n"));
-      status.textContent = `Copiaste ${names.length} ${names.length === 1 ? "favorita" : "favoritas"}. Pégalas en un mensaje para Marcela.`;
-    } catch {
-      status.textContent = `Tus favoritas: ${names.join(", ")}`;
+      if (chosen.length === 1) {
+        status.textContent = "Descargando tu favorita…";
+        saveBlob(await fetchOriginal(chosen[0]), chosen[0].name);
+      } else {
+        await loadZipLibrary();
+        const zip = new window.JSZip();
+        const used = new Set();
+        for (const [i, photo] of chosen.entries()) {
+          status.textContent = `Preparando ${i + 1} de ${chosen.length}…`;
+          let name = photo.name;
+          if (used.has(name)) name = `${i + 1}-${name}`;
+          used.add(name);
+          zip.file(name, await fetchOriginal(photo));
+        }
+        status.textContent = "Creando el archivo…";
+        // Las fotos ya vienen comprimidas: guardarlas tal cual es más rápido y no pierde calidad.
+        const blob = await zip.generateAsync({ type: "blob", compression: "STORE" });
+        // Nombre sin tildes ni espacios: algunos navegadores ignoran los nombres con caracteres especiales.
+        const zipName = `Favoritas-${g.titulo}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w-]+/g, "-");
+        saveBlob(blob, `${zipName}.zip`);
+      }
+      status.textContent = `Listo: descargaste ${label} en calidad original.`;
+    } catch (err) {
+      status.textContent = `No se pudo descargar ${err.message}. Revisa tu conexión e intenta de nuevo.`;
+    } finally {
+      downloading = false;
+      updateDownloadBtn();
     }
   }
 
@@ -317,6 +377,7 @@ async function renderGallery(slug) {
 
   renderTabs();
   renderGrid();
+  updateDownloadBtn();
 }
 
 // ---------- Inicio ----------

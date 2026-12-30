@@ -70,9 +70,9 @@ La galería aparece en la página de Galerías y su enlace directo funciona:
 
 ## Favoritas de tus clientes
 
-Cada persona puede marcar fotos con ♥ y luego tocar **Copiar mis favoritas**: se copian los
-nombres de los archivos para que te los manden por WhatsApp o correo. Las favoritas se guardan
-solo en el navegador de esa persona.
+Cada persona puede marcar fotos con ♥ y luego tocar **Descargar mis favoritas**: si es una foto se
+descarga directo y si son varias se descargan juntas en un `.zip`, en calidad original. Las favoritas
+se guardan solo en el navegador de esa persona.
 
 ## Si algo no carga
 

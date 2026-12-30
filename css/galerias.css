@@ -29,6 +29,7 @@
 }
 .gal-btn:hover, .gal-btn--solid { background: var(--cream); color: var(--bg); }
 .gal-btn--solid:hover { background: var(--accent); border-color: var(--accent); }
+.gal-btn:disabled { opacity: .45; cursor: not-allowed; background: transparent; color: var(--cream); }
 
 /* Pestañas: una por subcarpeta de Drive */
 .gal-tabs {
