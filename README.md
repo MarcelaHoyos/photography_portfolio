@@ -7,4 +7,11 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abre `index.html` en el nav
 - **Textos:** se editan directamente en `index.html`.
 - **Colores y tipografías:** al inicio de `css/styles.css` (`:root`).
 
-Para publicarlo gratis puedes activar **GitHub Pages** (Settings → Pages → rama `main`, carpeta `/root`).
+## Publicación
+
+El sitio está en **https://marcelahoyosfotografia.com**, publicado con **Cloudflare Pages**
+conectado a este repositorio: cada cambio que se sube a la rama `claude/sweet-lovelace-yrpd60`
+se publica solo en 1–2 minutos.
+
+Ajustes del proyecto en Cloudflare Pages: Framework **None**, Build command vacío,
+Output directory `/`.

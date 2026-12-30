@@ -15,8 +15,8 @@ Una carpeta en Drive como **Restringido** solo la ves tú, aunque alguien tenga 
 3. Busca **Google Drive API** en la barra de búsqueda y toca **Habilitar**.
 4. Ve a **APIs y servicios → Credenciales → Crear credenciales → Clave de API**. Copia la clave.
 5. Toca la clave para editarla y protégela:
-   - **Restricciones de aplicaciones:** *Sitios web*. Agrega `https://marcelahoyos.github.io/*`
-     (o tu dominio, si tienes uno propio).
+   - **Restricciones de aplicaciones:** *Sitios web*. Agrega estas dos líneas:
+     `https://marcelahoyosfotografia.com/*` y `https://www.marcelahoyosfotografia.com/*`
    - **Restricciones de API:** *Restringir clave* y elige solo **Google Drive API**.
    - Guarda.
 6. Pega la clave en `js/galerias-config.js`, en `apiKey: "AQUI_LA_CLAVE"`.
@@ -53,7 +53,7 @@ Separa cada bloque con una coma. Puedes editar el archivo desde la web de GitHub
 2. En `js/galerias-config.js`, cambia `estado: "privada"` por `estado: "publica"`.
 
 La galería aparece en la página de Galerías y su enlace directo funciona:
-`https://marcelahoyos.github.io/photography_portfolio/galerias.html?g=familia-gomez`
+`https://marcelahoyosfotografia.com/galerias.html?g=familia-gomez`
 
 **Para volverla privada otra vez:** cambia el estado a `"privada"` y en Drive vuelve a **Restringido**.
 
