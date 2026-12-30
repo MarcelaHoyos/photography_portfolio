@@ -8,7 +8,7 @@
   "preview_urls": false,
   // Antes de publicar, copia solo los archivos de la página a dist/.
   "build": {
-    "command": "rm -rf dist && mkdir dist && cp -r index.html galerias.html css js images dist/ && rm -f dist/images/README.md"
+    "command": "rm -rf dist && mkdir dist && cp -r index.html galerias.html css js images icons dist/ && rm -f dist/images/README.md"
   },
   "assets": {
     "directory": "./dist",
