@@ -47,6 +47,17 @@ En `js/galerias-config.js`, dentro de `galerias: [ ... ]`, agrega un bloque por 
 
 Separa cada bloque con una coma. Puedes editar el archivo desde la web de GitHub (ícono del lápiz).
 
+## Estados de una galería
+
+| Estado | Quién la ve |
+|---|---|
+| `"privada"` | Nadie desde la página. En Drive la carpeta queda **Restringido**. |
+| `"enlace"` | Solo quien tenga el enlace directo. No aparece en la lista de Galerías. **Es el ideal para entregar una sesión a un cliente.** |
+| `"publica"` | Cualquier visitante: aparece en la lista de Galerías. |
+
+Para `"enlace"` y `"publica"`, la carpeta en Drive va en **Cualquier persona con el enlace**.
+Pon en `slug` el nombre más unas letras al azar (por ejemplo `cindy-k3p9x2`) para que el enlace no se pueda adivinar.
+
 ## Paso 4 — Volverla pública
 
 1. En Drive: clic derecho en la carpeta → **Compartir** → *Acceso general* → **Cualquier persona con el enlace** (Lector).

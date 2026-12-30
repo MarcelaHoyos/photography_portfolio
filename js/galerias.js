@@ -41,7 +41,9 @@ function folderId(value) {
   return /^[\w-]{10,}$/.test(id) ? id : "";
 }
 
-const isPublic = (g) => g.estado === "publica";
+// "publica": aparece en la lista. "enlace": no aparece, pero se abre con su enlace directo.
+const isListed = (g) => g.estado === "publica";
+const isViewable = (g) => g.estado === "publica" || g.estado === "enlace";
 const imgUrl = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
 const downloadUrl = (id) => `https://drive.google.com/uc?export=download&id=${id}`;
 const folderUrl = (id) => `https://drive.google.com/drive/folders/${id}`;
@@ -127,7 +129,7 @@ const missingKey = () => notice(
 
 // ---------- Índice de galerías ----------
 function renderIndex() {
-  const publicas = CFG.galerias.filter(isPublic);
+  const publicas = CFG.galerias.filter(isListed);
   root.replaceChildren(
     el("header", { class: "gal-head" },
       el("h1", { class: "display", text: "Galerías" }),
@@ -158,7 +160,7 @@ function renderIndex() {
 async function renderGallery(slug) {
   const g = CFG.galerias.find((x) => x.slug === slug);
   if (!g) return root.replaceChildren(notice("No encontramos esta galería", "Revisa que el enlace esté completo."));
-  if (!isPublic(g)) {
+  if (!isViewable(g)) {
     return root.replaceChildren(notice("Esta galería es privada", "Todavía no está disponible. Cuando esté lista recibirás el enlace."));
   }
   document.title = `${g.titulo} | Marcela Hoyos`;
