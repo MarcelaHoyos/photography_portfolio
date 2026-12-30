@@ -8,7 +8,7 @@ Mientras falte una, la página muestra un recuadro con el nombre del archivo que
 | Fondo de toda la página (opcional, textura satinada) | `fondo-textura.jpg` |
 | Portada | `portada-retrato.jpg` (polaroid), `portada-panoramica.jpg` (horizontal y alargada) |
 | ¿Quién soy? | `sobre-mi-fondo.jpg` (fondo oscuro), `sobre-mi.jpg` (tu foto) |
-| Portafolio destacado | `destacado-conciertos.jpg`, `destacado-mascotas.jpg`, `destacado-retrato.jpg`, `destacado-producto.jpg` |
+| Portafolio destacado (verticales) | `destacado-conciertos.jpg`, `destacado-mascotas.jpg`, `destacado-retrato.jpg`, `destacado-producto.jpg` |
 | Viajes | `viajes-01.jpg` … `viajes-06.jpg` |
 | Mascotas | `mascotas-01.jpg` … `mascotas-24.jpg` (ya hay 9; la próxima es mascotas-10) (hasta 24; sube en orden y aparecen solas, completas y sin recorte) |
 | Retrato | `retrato-01.jpg` … `retrato-06.jpg` (la 06 es la vertical grande de la derecha) |
