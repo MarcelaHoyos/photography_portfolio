@@ -11,17 +11,88 @@ document.querySelectorAll(".photo img").forEach((img) => {
   img.addEventListener("load", () => frame.classList.remove("is-missing"));
 });
 
-// ---------- Mosaicos que crecen solos: 3 columnas hasta 12 fotos, 4 desde 13 ----------
-document.querySelectorAll(".masonry--auto").forEach((grid) => {
-  const update = () => {
-    const shown = grid.querySelectorAll(".photo:not(.is-missing)").length;
-    grid.classList.toggle("is-few", shown < 13);
-  };
-  grid.querySelectorAll("img").forEach((img) => {
-    img.addEventListener("load", update);
-    img.addEventListener("error", update);
+// ---------- Mosaicos en filas justificadas ----------
+// Reparte las fotos en filas que llenan todo el ancho, sin recortar ninguna,
+// para que el bloque termine parejo. Los espacios sin foto no se muestran.
+function ratioOf(img) {
+  const w = img.naturalWidth || +img.getAttribute("width");
+  const h = img.naturalHeight || +img.getAttribute("height");
+  return w && h ? w / h : 0;
+}
+
+// Divide la lista en `rows` filas seguidas cuyas sumas de proporciones sean lo más parejas posible.
+function partition(ratios, rows) {
+  const n = ratios.length;
+  const prefix = [0];
+  ratios.forEach((r, i) => (prefix[i + 1] = prefix[i] + r));
+  const ideal = prefix[n] / rows;
+  const cost = Array.from({ length: rows + 1 }, () => new Array(n + 1).fill(Infinity));
+  const cut = Array.from({ length: rows + 1 }, () => new Array(n + 1).fill(0));
+  cost[0][0] = 0;
+  for (let k = 1; k <= rows; k++) {
+    for (let i = k; i <= n; i++) {
+      for (let j = k - 1; j < i; j++) {
+        const c = cost[k - 1][j] + (prefix[i] - prefix[j] - ideal) ** 2;
+        if (c < cost[k][i]) { cost[k][i] = c; cut[k][i] = j; }
+      }
+    }
+  }
+  const result = [];
+  for (let k = rows, i = n; k > 0; k--) {
+    const j = cut[k][i];
+    result.unshift([j, i]);
+    i = j;
+  }
+  return result;
+}
+
+function justify(grid) {
+  const gap = 8;
+  // Ancho redondeado hacia abajo: así una fracción de píxel nunca empuja la última foto a otra fila.
+  const width = Math.floor(grid.getBoundingClientRect().width);
+  if (!width) return;
+  const items = [];
+  grid.querySelectorAll(".photo").forEach((frame) => {
+    const ratio = ratioOf(frame.querySelector("img"));
+    const ready = ratio > 0 && !frame.classList.contains("is-missing");
+    frame.classList.toggle("is-pending", !ready);
+    if (ready) items.push({ frame, ratio });
   });
-  update();
+  if (!items.length) return;
+  const targetHeight = width < 600 ? 240 : 420;
+  const total = items.reduce((sum, item) => sum + item.ratio, 0);
+  const rows = Math.min(items.length, Math.max(1, Math.round((total * targetHeight) / width)));
+  partition(items.map((item) => item.ratio), rows).forEach(([from, to]) => {
+    const row = items.slice(from, to);
+    const sum = row.reduce((s, item) => s + item.ratio, 0);
+    const height = (width - gap * (row.length - 1)) / sum;
+    let used = 0;
+    row.forEach((item, i) => {
+      const w = i === row.length - 1
+        ? width - gap * (row.length - 1) - used
+        : Math.floor(item.ratio * height);
+      used += w;
+      item.frame.style.width = `${w}px`;
+      item.frame.style.height = `${height}px`;
+    });
+  });
+  grid.classList.add("is-justified");
+}
+
+const mosaics = [...document.querySelectorAll(".masonry")];
+mosaics.forEach((grid) => {
+  grid.querySelectorAll("img").forEach((img) => {
+    // Las fotos nuevas (sin medidas en el HTML) se cargan de inmediato para conocer su forma.
+    if (!img.getAttribute("width")) img.loading = "eager";
+    img.addEventListener("load", () => justify(grid));
+    img.addEventListener("error", () => justify(grid));
+  });
+  justify(grid);
+});
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => mosaics.forEach(justify), 150);
 });
 
 // ---------- Navegación ----------

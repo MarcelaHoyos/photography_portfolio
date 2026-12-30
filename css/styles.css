@@ -206,6 +206,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .masonry--wide { columns: 4 200px; }
 .masonry--wide.is-few { columns: 3 220px; }
 .masonry--auto .photo.is-missing { display: none; }
+/* Con JavaScript: filas justificadas que llenan el ancho (ver js/main.js) */
+.masonry.is-justified { columns: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.masonry.is-justified .photo { flex: none; margin: 0; }
+.masonry.is-justified .photo img { width: 100%; height: 100%; object-fit: cover; }
+.masonry.is-justified .photo.is-pending { display: none; }
 .grid--3x3 { grid-template-columns: repeat(3, 1fr); }
 .grid--3x3 .photo { aspect-ratio: 1 / 1; }
 
