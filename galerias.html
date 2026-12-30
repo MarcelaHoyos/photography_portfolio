@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galerías | Marcela Hoyos</title>
+  <meta name="description" content="Galerías de fotografía de Marcela Hoyos.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/galerias.css">
+</head>
+<body class="galerias-page">
+
+  <!-- ===================== NAV ===================== -->
+  <header class="nav">
+    <a href="index.html" class="nav__logo">MH</a>
+    <button class="nav__toggle" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav__links">
+      <a href="index.html">Portafolio</a>
+      <a href="galerias.html">Galerías</a>
+      <a href="index.html#contacto" class="nav__cta">Contacto</a>
+    </nav>
+  </header>
+
+  <!-- El contenido lo arma js/galerias.js según js/galerias-config.js -->
+  <main class="page gal" id="galerias" aria-live="polite"></main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> Marcela Hoyos — Todos los derechos reservados</span>
+    <a href="index.html">Volver al portafolio ↑</a>
+  </footer>
+
+  <!-- ===================== LIGHTBOX ===================== -->
+  <div class="lightbox" aria-hidden="true">
+    <button class="lightbox__close" aria-label="Cerrar">✕</button>
+    <button class="lightbox__prev" aria-label="Anterior">←</button>
+    <img class="lightbox__img" alt="">
+    <div class="lightbox__bar">
+      <button class="gal-fav lightbox__fav" aria-label="Marcar como favorita"></button>
+      <a class="lightbox__download" target="_blank" rel="noopener">Descargar</a>
+    </div>
+    <button class="lightbox__next" aria-label="Siguiente">→</button>
+  </div>
+
+  <script src="js/galerias-config.js"></script>
+  <script src="js/galerias.js"></script>
+</body>
+</html>
