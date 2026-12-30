@@ -50,7 +50,7 @@ const lightbox = document.querySelector(".lightbox");
 const lightboxImg = lightbox.querySelector(".lightbox__img");
 const galleryPhotos = [
   ...document.querySelectorAll(
-    ".grid .photo, .travel__strip .photo, .retrato__gallery .photo, .conciertos__grid .photo"
+    ".grid .photo, .masonry .photo, .travel__strip .photo, .retrato__gallery .photo"
   ),
 ];
 let current = 0;
