@@ -9,7 +9,7 @@
    ========================================================= */
 window.GALERIAS_CONFIG = {
   // Clave de API de Google Cloud (ver GALERIAS.md, paso 1).
-  apiKey: "",
+  apiKey: "AIzaSyBpt8BdmMKcWssj5tf1H-z_zLC5l-hUycY",
 
   galerias: [
     {
