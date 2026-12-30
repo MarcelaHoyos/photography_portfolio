@@ -3,6 +3,9 @@
 {
   "name": "photography-portfolio",
   "compatibility_date": "2026-10-01",
+  // La página solo se publica en marcelahoyosfotografia.com, no en workers.dev.
+  "workers_dev": false,
+  "preview_urls": false,
   // Antes de publicar, copia solo los archivos de la página a dist/.
   "build": {
     "command": "rm -rf dist && mkdir dist && cp -r index.html galerias.html css js images dist/ && rm -f dist/images/README.md"

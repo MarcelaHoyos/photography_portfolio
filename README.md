@@ -9,9 +9,9 @@ Sitio estático (HTML + CSS + JS, sin dependencias). Abre `index.html` en el nav
 
 ## Publicación
 
-El sitio está en **https://marcelahoyosfotografia.com**, publicado con **Cloudflare Pages**
-conectado a este repositorio: cada cambio que se sube a la rama `claude/sweet-lovelace-yrpd60`
-se publica solo en 1–2 minutos.
+El sitio está en **https://marcelahoyosfotografia.com**, publicado en Cloudflare como el Worker
+`photography-portfolio`, conectado a este repositorio: cada cambio que se sube a la rama
+`claude/sweet-lovelace-yrpd60` se publica solo en 1–2 minutos.
 
-Ajustes del proyecto en Cloudflare Pages: Framework **None**, Build command vacío,
-Output directory `/`.
+La configuración está en `wrangler.jsonc`: antes de publicar copia solo los archivos de la
+página a `dist/`, así que la documentación y los archivos internos nunca se publican.

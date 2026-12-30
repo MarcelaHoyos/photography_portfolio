@@ -53,7 +53,7 @@ Separa cada bloque con una coma. Puedes editar el archivo desde la web de GitHub
 2. En `js/galerias-config.js`, cambia `estado: "privada"` por `estado: "publica"`.
 
 La galería aparece en la página de Galerías y su enlace directo funciona:
-`https://marcelahoyosfotografia.com/galerias.html?g=familia-gomez`
+`https://marcelahoyosfotografia.com/galerias?g=familia-gomez`
 
 **Para volverla privada otra vez:** cambia el estado a `"privada"` y en Drive vuelve a **Restringido**.
 
