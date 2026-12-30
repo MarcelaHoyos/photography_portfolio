@@ -11,6 +11,19 @@ document.querySelectorAll(".photo img").forEach((img) => {
   img.addEventListener("load", () => frame.classList.remove("is-missing"));
 });
 
+// ---------- Mosaicos que crecen solos: 3 columnas con pocas fotos, 4 con muchas ----------
+document.querySelectorAll(".masonry--auto").forEach((grid) => {
+  const update = () => {
+    const shown = grid.querySelectorAll(".photo:not(.is-missing)").length;
+    grid.classList.toggle("is-few", shown < 9);
+  };
+  grid.querySelectorAll("img").forEach((img) => {
+    img.addEventListener("load", update);
+    img.addEventListener("error", update);
+  });
+  update();
+});
+
 // ---------- Navegación ----------
 const nav = document.querySelector(".nav");
 const toggle = document.querySelector(".nav__toggle");

@@ -203,6 +203,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .masonry .photo { break-inside: avoid; margin-bottom: 8px; }
 .masonry .photo img { height: auto; }
 .masonry .photo.is-missing { aspect-ratio: 4 / 5; }
+.masonry--wide { columns: 4 200px; }
+.masonry--wide.is-few { columns: 3 220px; }
+.masonry--auto .photo.is-missing { display: none; }
 .grid--3x3 { grid-template-columns: repeat(3, 1fr); }
 .grid--3x3 .photo { aspect-ratio: 1 / 1; }
 
@@ -239,7 +242,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .col .photo.full { flex: 1; aspect-ratio: auto; min-height: 420px; }
 
 /* ---------- Conciertos ---------- */
-.conciertos__head {
+.conciertos__head, .mascotas__head {
   display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 4vw, 64px);
   align-items: end; margin-bottom: clamp(32px, 4vw, 48px);
 }
@@ -327,7 +330,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .highlights { grid-template-columns: repeat(2, 1fr); }
   .highlights__title { grid-column: 1 / -1; grid-row: auto; }
   .food, .retrato, .product { grid-template-columns: 1fr; }
-  .conciertos__head { grid-template-columns: 1fr; gap: 20px; }
+  .conciertos__head, .mascotas__head { grid-template-columns: 1fr; gap: 20px; }
   .retrato__text { position: static; }
   .travel__strip { grid-template-columns: repeat(3, 1fr); }
   .contact__inner { grid-template-columns: 1fr minmax(180px, 260px); }
@@ -351,7 +354,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .about__inner { grid-template-columns: 1fr; }
   .about__card { max-width: 340px; }
 
-  .masonry { columns: 2; }
+  .masonry, .masonry--wide.is-few { columns: 2; }
   .food__title { flex-wrap: wrap; }
   .retrato__gallery { grid-template-columns: repeat(2, 1fr); }
   .retrato__gallery .col:last-child { grid-column: 1 / -1; }

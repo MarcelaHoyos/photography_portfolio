@@ -10,7 +10,7 @@ Mientras falte una, la página muestra un recuadro con el nombre del archivo que
 | ¿Quién soy? | `sobre-mi-fondo.jpg` (fondo oscuro), `sobre-mi.jpg` (tu foto) |
 | Portafolio destacado | `destacado-conciertos.jpg`, `destacado-mascotas.jpg`, `destacado-retrato.jpg`, `destacado-producto.jpg` |
 | Viajes | `viajes-01.jpg` … `viajes-06.jpg` |
-| Mascotas | `mascotas-01.jpg` … `mascotas-06.jpg` |
+| Mascotas | `mascotas-01.jpg` … `mascotas-24.jpg` (hasta 24; sube en orden y aparecen solas, completas y sin recorte) |
 | Retrato | `retrato-01.jpg` … `retrato-06.jpg` (la 06 es la vertical grande de la derecha) |
 | Conciertos | `conciertos-01.jpg` (la grande) … `conciertos-07.jpg` (la 06 y 07 son horizontales anchas) |
 | Producto | `producto-01.jpg` … `producto-09.jpg` |
