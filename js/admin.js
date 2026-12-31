@@ -116,15 +116,48 @@ function renderItem(g) {
     }
   });
 
+  // Editar título y fecha: el enlace de la galería no cambia.
+  const editBtn = el("button", { class: "admin-btn-small", type: "button", text: "Editar" });
+  editBtn.addEventListener("click", () => {
+    const tituloEdit = el("input", { value: g.titulo, maxlength: "120", "aria-label": "Título" });
+    const fechaEdit = el("input", { value: g.fecha || "", maxlength: "60", placeholder: "Fecha", "aria-label": "Fecha" });
+    const save = el("button", { class: "admin-btn-small admin-btn-small--solid", type: "submit", text: "Guardar" });
+    const cancel = el("button", { class: "admin-btn-small", type: "button", text: "Cancelar", onclick: () => item.replaceWith(renderItem(g)) });
+    const form = el("form", { class: "admin-item__edit" }, tituloEdit, fechaEdit, save, cancel);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      save.disabled = true;
+      try {
+        const updated = await api(`galerias/${encodeURIComponent(g.slug)}`, {
+          method: "PUT", body: JSON.stringify({ titulo: tituloEdit.value, fecha: fechaEdit.value }),
+        });
+        listMsg.classList.remove("is-error");
+        listMsg.textContent = `Guardaste los cambios de "${updated.titulo}". El enlace sigue igual.`;
+        item.replaceWith(renderItem(updated));
+      } catch (err) {
+        listMsg.classList.add("is-error");
+        listMsg.textContent = `No se pudo guardar: ${err.message}`;
+        save.disabled = false;
+      }
+    });
+    header.replaceWith(form);
+    tituloEdit.focus();
+    tituloEdit.select();
+  });
+
   const openLink = el("a", { class: "admin-btn-small", href: galleryLink(g), target: "_blank", rel: "noopener", text: "Abrir" });
   const driveLink = el("a", { class: "admin-btn-small", href: `https://drive.google.com/drive/folders/${g.carpeta}`, target: "_blank", rel: "noopener", text: "Drive" });
 
   // Todos los controles van en una sola fila, con el mismo espacio entre cada uno.
-  return el("li", { class: "admin-item" },
+  const header = el("div", {},
     el("p", { class: "admin-item__title" }, g.titulo, el("span", { class: `badge badge--${g.estado}`, text: ESTADOS[g.estado] })),
     el("p", { class: "admin-item__meta", text: [g.fecha, g.creada ? `creada el ${new Date(g.creada).toLocaleDateString("es")}` : ""].filter(Boolean).join(" · ") }),
-    el("div", { class: "admin-item__controls" }, linkInput, copyBtn, select, openLink, driveLink, delBtn),
   );
+  const item = el("li", { class: "admin-item" },
+    header,
+    el("div", { class: "admin-item__controls" }, linkInput, copyBtn, select, editBtn, openLink, driveLink, delBtn),
+  );
+  return item;
 }
 
 async function load() {
@@ -148,8 +181,10 @@ async function checkFolder() {
     const info = await api(`carpeta?url=${encodeURIComponent(value)}`);
     const tabs = info.subcarpetas.length ? ` · pestañas: ${info.subcarpetas.join(", ")}` : "";
     carpetaInfo.className = "field__hint is-ok";
-    carpetaInfo.textContent = `✓ ${info.nombre} · ${info.fotos} ${info.fotos === 1 ? "foto" : "fotos"}${tabs}`;
-    if (!tituloInput.value.trim()) tituloInput.value = info.nombre;
+    // El título lo escribes tú: el nombre de la carpeta solo se ofrece como sugerencia.
+    const useName = el("button", { class: "link-btn", type: "button", text: "Usar como título" });
+    useName.addEventListener("click", () => { tituloInput.value = info.nombre; tituloInput.focus(); });
+    carpetaInfo.replaceChildren(`✓ ${info.nombre} · ${info.fotos} ${info.fotos === 1 ? "foto" : "fotos"}${tabs} · `, useName);
   } catch (err) {
     carpetaInfo.className = "field__hint is-error";
     carpetaInfo.textContent = err.message;

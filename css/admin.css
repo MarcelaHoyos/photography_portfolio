@@ -66,6 +66,19 @@
   border: 1px solid rgba(239,230,212,.35); color: var(--cream); border-radius: 6px; padding: 0 14px;
 }
 .admin-btn-small:hover { border-color: var(--cream); }
+.admin-btn-small--solid { background: var(--cream); color: var(--bg); border-color: var(--cream); }
+/* Edición de título y fecha dentro de la tarjeta */
+.admin-item__edit { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin-item__edit > * { height: 38px; box-sizing: border-box; }
+.admin-item__edit input {
+  font: inherit; font-size: 14px; color: var(--text); background: #151412;
+  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 0 12px;
+}
+.admin-item__edit input:first-child { flex: 1 1 260px; min-width: 0; }
+.admin-item__edit input:nth-child(2) { flex: 0 1 180px; min-width: 0; }
+.admin-item__edit input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+/* Botón con aspecto de enlace (sugerencia de título) */
+.link-btn { color: var(--accent); text-decoration: underline; font-size: inherit; padding: 0; }
 .admin-btn-small--danger { border-color: rgba(243,165,165,.5); color: #f3a5a5; }
 .admin-btn-small--danger.is-confirm { background: #f3a5a5; color: #1a0d0d; }
 .badge {
