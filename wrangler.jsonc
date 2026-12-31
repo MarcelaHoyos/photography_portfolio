@@ -26,9 +26,11 @@
   "vars": {
     "SITE_ORIGIN": "https://marcelahoyosfotografia.com",
     // La misma clave pública que usa js/galerias-config.js (solo lee carpetas compartidas).
-    "DRIVE_API_KEY": "AIzaSyBpt8BdmMKcWssj5tf1H-z_zLC5l-hUycY"
+    "DRIVE_API_KEY": "AIzaSyBpt8BdmMKcWssj5tf1H-z_zLC5l-hUycY",
+    // Único correo que puede entrar al panel /admin (separa varios con comas).
+    "ADMIN_EMAIL": "marcehoyos_1205@gmail.com"
   },
-  // ADMIN_EMAIL, TEAM_DOMAIN y POLICY_AUD se guardan en Cloudflare (no en el código)
-  // y no se borran al publicar.
+  // TEAM_DOMAIN y POLICY_AUD (de Cloudflare Access) se guardan en Cloudflare y no se
+  // borran al publicar. Mientras falten, el panel queda bloqueado.
   "keep_vars": true
 }
