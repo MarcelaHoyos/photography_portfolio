@@ -36,27 +36,34 @@
 .admin-list__head { display: flex; align-items: baseline; justify-content: space-between; }
 .admin-list { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
 .admin-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: end;
   border: 1px solid rgba(239,230,212,.12); border-radius: 10px; padding: 16px 18px; background: rgba(255,255,255,.02);
 }
 .admin-item__title { font-family: var(--font-display); text-transform: uppercase; color: var(--cream); font-size: 22px; line-height: 1.1; }
 .admin-item__meta { font-size: 12px; color: rgba(239,230,212,.65); margin-top: 4px; }
-.admin-item__link { display: flex; gap: 8px; align-items: center; margin-top: 10px; min-width: 0; }
-.admin-item__link input {
-  flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--accent);
-  background: transparent; border: 1px dashed rgba(239,230,212,.2); border-radius: 6px; padding: 7px 9px;
+/* Una sola fila de controles, todos con la misma altura y el mismo espacio */
+.admin-item__controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.admin-item__controls > * { height: 38px; box-sizing: border-box; flex: none; }
+.admin-item__controls input {
+  flex: 1 1 260px; min-width: 0; font: inherit; font-size: 12px; color: var(--accent);
+  background: transparent; border: 1px dashed rgba(239,230,212,.2); border-radius: 6px; padding: 0 10px;
 }
-.admin-item__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
-/* Todos los controles de la tarjeta con la misma altura, alineados con la fila del enlace */
-.admin-item__link input, .admin-item__actions select, .admin-btn-small { height: 38px; box-sizing: border-box; }
-.admin-btn-small { display: inline-flex; align-items: center; justify-content: center; }
-.admin-item__actions select {
-  font: inherit; font-size: 12px; color: var(--text); background: #151412;
-  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 0 10px;
+/* Menús desplegables con flecha propia y espacio a la derecha */
+.field select, .admin-item__controls select {
+  appearance: none; -webkit-appearance: none;
+  background-color: #151412;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23efe6d4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px;
+  padding-right: 40px; cursor: pointer;
 }
+.admin-item__controls select {
+  font: inherit; font-size: 12px; color: var(--text);
+  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding-left: 12px;
+}
+.admin-item__controls select:focus, .admin-btn-small:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .admin-btn-small {
+  display: inline-flex; align-items: center; justify-content: center;
   font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
-  border: 1px solid rgba(239,230,212,.35); color: var(--cream); border-radius: 6px; padding: 8px 12px;
+  border: 1px solid rgba(239,230,212,.35); color: var(--cream); border-radius: 6px; padding: 0 14px;
 }
 .admin-btn-small:hover { border-color: var(--cream); }
 .admin-btn-small--danger { border-color: rgba(243,165,165,.5); color: #f3a5a5; }
@@ -71,8 +78,7 @@
 
 @media (max-width: 760px) {
   .admin-form, #form-clave { grid-template-columns: 1fr; }
-  .admin-item { grid-template-columns: 1fr; }
-  .admin-item__actions { justify-content: flex-start; }
+  .admin-item__controls input { flex-basis: 100%; }
   .admin-nav { position: static; inset: auto; opacity: 1; pointer-events: auto; background: none; flex-direction: row; }
   .admin-nav a { font-size: 10px; }
 }

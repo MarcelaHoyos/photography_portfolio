@@ -119,13 +119,11 @@ function renderItem(g) {
   const openLink = el("a", { class: "admin-btn-small", href: galleryLink(g), target: "_blank", rel: "noopener", text: "Abrir" });
   const driveLink = el("a", { class: "admin-btn-small", href: `https://drive.google.com/drive/folders/${g.carpeta}`, target: "_blank", rel: "noopener", text: "Drive" });
 
+  // Todos los controles van en una sola fila, con el mismo espacio entre cada uno.
   return el("li", { class: "admin-item" },
-    el("div", {},
-      el("p", { class: "admin-item__title" }, g.titulo, el("span", { class: `badge badge--${g.estado}`, text: ESTADOS[g.estado] })),
-      el("p", { class: "admin-item__meta", text: [g.fecha, g.creada ? `creada el ${new Date(g.creada).toLocaleDateString("es")}` : ""].filter(Boolean).join(" · ") }),
-      el("div", { class: "admin-item__link" }, linkInput, copyBtn),
-    ),
-    el("div", { class: "admin-item__actions" }, select, openLink, driveLink, delBtn),
+    el("p", { class: "admin-item__title" }, g.titulo, el("span", { class: `badge badge--${g.estado}`, text: ESTADOS[g.estado] })),
+    el("p", { class: "admin-item__meta", text: [g.fecha, g.creada ? `creada el ${new Date(g.creada).toLocaleDateString("es")}` : ""].filter(Boolean).join(" · ") }),
+    el("div", { class: "admin-item__controls" }, linkInput, copyBtn, select, openLink, driveLink, delBtn),
   );
 }
 

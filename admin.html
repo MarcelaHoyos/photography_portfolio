@@ -45,11 +45,12 @@
         </div>
         <div class="field">
           <label for="f-estado">Quién la puede ver</label>
-          <select id="f-estado" name="estado">
-            <option value="enlace" selected>Solo con el enlace (para clientes)</option>
-            <option value="publica">Pública (aparece en Galerías)</option>
-            <option value="privada">Privada (nadie)</option>
+          <select id="f-estado" name="estado" aria-describedby="f-estado-hint">
+            <option value="enlace" selected>Solo con el enlace</option>
+            <option value="publica">Pública</option>
+            <option value="privada">Privada</option>
           </select>
+          <p class="field__hint" id="f-estado-hint">Solo con el enlace: para clientes. Pública: aparece en Galerías. Privada: nadie la ve.</p>
         </div>
         <div class="field field--actions">
           <button class="gal-btn gal-btn--solid" type="submit" id="f-submit">Crear galería</button>
