@@ -8,7 +8,9 @@
 // =========================================================
 window.Mosaico = {
   // ratios: ancho/alto de cada foto. Devuelve [{ width, height }] en el mismo orden.
-  layout(ratios, containerWidth, { gap = 8, targetHeight = 400, maxPerRow = 8 } = {}) {
+  // lastRowMax: si se da, la última fila no se estira cuando quedaría más alta que
+  // targetHeight × lastRowMax: se queda en la altura ideal, alineada a la izquierda.
+  layout(ratios, containerWidth, { gap = 8, targetHeight = 400, maxPerRow = 8, lastRowMax = 0 } = {}) {
     // Ancho redondeado hacia abajo: una fracción de píxel nunca empuja la última foto a otra fila.
     const width = Math.floor(containerWidth);
     const n = ratios.length;
@@ -25,7 +27,8 @@ window.Mosaico = {
         const height = (width - gap * (i - j - 1)) / sum;
         // Una fila más baja de lo ideal cuesta el cuádruple: preferimos fotos grandes a fotos chiquitas.
         const off = (height - targetHeight) / targetHeight;
-        const cost = best[j] + (off < 0 ? 4 : 1) * off * off;
+        const loose = lastRowMax && i === n && height > targetHeight * lastRowMax;
+        const cost = best[j] + (loose ? 0 : (off < 0 ? 4 : 1) * off * off);
         if (cost < best[i]) { best[i] = cost; cut[i] = j; }
       }
     }
@@ -35,10 +38,12 @@ window.Mosaico = {
       const j = cut[i];
       const row = ratios.slice(j, i);
       const sum = row.reduce((s, r) => s + r, 0);
-      const height = (width - gap * (row.length - 1)) / sum;
+      const full = (width - gap * (row.length - 1)) / sum;
+      const loose = lastRowMax && i === n && full > targetHeight * lastRowMax;
+      const height = loose ? targetHeight : full;
       let used = 0;
       row.forEach((r, k) => {
-        const w = k === row.length - 1 ? width - gap * (row.length - 1) - used : Math.floor(r * height);
+        const w = k === row.length - 1 && !loose ? width - gap * (row.length - 1) - used : Math.floor(r * height);
         used += w;
         sizes[j + k] = { width: w, height };
       });

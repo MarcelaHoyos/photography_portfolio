@@ -282,9 +282,11 @@ async function renderGallery(slug) {
     if (!items.length || !window.Mosaico) return;
     const width = grid.getBoundingClientRect().width;
     const narrow = width < 600;
+    // La altura ideal crece con el ancho de la pantalla: así las verticales no quedan diminutas.
     const sizes = window.Mosaico.layout(visible.map((p) => p.w / p.h), width, {
       gap: narrow ? 8 : 12,
-      targetHeight: narrow ? 200 : 380,
+      targetHeight: narrow ? 220 : Math.min(520, Math.max(300, width * 0.42)),
+      lastRowMax: 1.25,
     });
     items.forEach((item, i) => {
       item.style.width = `${sizes[i].width}px`;
