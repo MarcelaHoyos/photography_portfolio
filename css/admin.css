@@ -16,7 +16,8 @@
 }
 .admin-card__title span { color: var(--accent); }
 
-.admin-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; align-items: end; }
+.admin-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; align-items: start; }
+#form-clave { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .field { display: grid; gap: 6px; min-width: 0; }
 .field--wide { grid-column: 1 / -1; }
 .field--actions { grid-column: 1 / -1; }
@@ -66,7 +67,7 @@
 .badge--privada { background: rgba(239,230,212,.12); color: rgba(239,230,212,.7); }
 
 @media (max-width: 760px) {
-  .admin-form { grid-template-columns: 1fr; }
+  .admin-form, #form-clave { grid-template-columns: 1fr; }
   .admin-item { grid-template-columns: 1fr; }
   .admin-item__actions { justify-content: flex-start; }
   .admin-nav { position: static; inset: auto; opacity: 1; pointer-events: auto; background: none; flex-direction: row; }
