@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis galerías | Panel</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/galerias.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="nav is-scrolled">
+    <a href="index.html" class="nav__logo">MH</a>
+    <nav class="nav__links admin-nav">
+      <span class="admin-user" id="admin-user"></span>
+      <a href="galerias.html">Ver galerías públicas</a>
+    </nav>
+  </header>
+
+  <main class="page admin">
+    <h1 class="display admin__title">Mis galerías</h1>
+
+    <!-- Crear una galería -->
+    <section class="admin-card" aria-labelledby="nueva-title">
+      <h2 class="admin-card__title" id="nueva-title">Nueva galería</h2>
+      <form id="form-nueva" class="admin-form" novalidate>
+        <div class="field field--wide">
+          <label for="f-carpeta">Enlace de la carpeta de Drive</label>
+          <input id="f-carpeta" name="carpeta" type="url" required placeholder="https://drive.google.com/drive/folders/…" autocomplete="off">
+          <p class="field__hint" id="f-carpeta-info">La carpeta debe estar compartida como "Cualquier persona con el enlace".</p>
+        </div>
+        <div class="field">
+          <label for="f-titulo">Título</label>
+          <input id="f-titulo" name="titulo" required maxlength="120" placeholder="Sesión de Cindy">
+        </div>
+        <div class="field">
+          <label for="f-fecha">Fecha</label>
+          <input id="f-fecha" name="fecha" maxlength="60" placeholder="Noviembre 2026">
+        </div>
+        <div class="field">
+          <label for="f-estado">Quién la puede ver</label>
+          <select id="f-estado" name="estado">
+            <option value="enlace" selected>Solo con el enlace (para clientes)</option>
+            <option value="publica">Pública (aparece en Galerías)</option>
+            <option value="privada">Privada (nadie)</option>
+          </select>
+        </div>
+        <div class="field field--actions">
+          <button class="gal-btn gal-btn--solid" type="submit" id="f-submit">Crear galería</button>
+        </div>
+        <p class="admin-msg field--wide" id="form-msg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Lista de galerías -->
+    <section aria-labelledby="lista-title">
+      <div class="admin-list__head">
+        <h2 class="admin-card__title" id="lista-title">Galerías <span id="count"></span></h2>
+      </div>
+      <p class="admin-msg" id="list-msg" role="status">Cargando…</p>
+      <ul class="admin-list" id="lista"></ul>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

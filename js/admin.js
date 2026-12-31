@@ -1,0 +1,185 @@
+// =========================================================
+// PANEL DE GALERÍAS — crea, cambia y borra galerías.
+// Habla con /admin/api/… (worker/index.js), protegido por Cloudflare Access.
+// =========================================================
+const ESTADOS = {
+  enlace: "Solo con el enlace",
+  publica: "Pública",
+  privada: "Privada",
+};
+
+const $ = (sel) => document.querySelector(sel);
+const lista = $("#lista");
+const listMsg = $("#list-msg");
+const formMsg = $("#form-msg");
+const count = $("#count");
+const carpetaInput = $("#f-carpeta");
+const carpetaInfo = $("#f-carpeta-info");
+const tituloInput = $("#f-titulo");
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  children.flat().forEach((c) => c != null && node.append(c));
+  return node;
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(`/admin/api/${path}`, {
+    ...options,
+    headers: options.body ? { "Content-Type": "application/json" } : {},
+    credentials: "same-origin",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
+
+const galleryLink = (g) => `${location.origin}/galerias?g=${encodeURIComponent(g.slug)}`;
+
+async function copy(text, button) {
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = "Copiado";
+  } catch {
+    button.textContent = "Selecciona y copia";
+  }
+  setTimeout(() => (button.textContent = "Copiar"), 1800);
+}
+
+// ---------- Lista ----------
+function renderList(galleries) {
+  count.textContent = galleries.length ? `(${galleries.length})` : "";
+  listMsg.textContent = galleries.length ? "" : "Todavía no tienes galerías. Crea la primera arriba.";
+  lista.replaceChildren(...galleries.map(renderItem));
+}
+
+function renderItem(g) {
+  const linkInput = el("input", { value: galleryLink(g), readonly: "", "aria-label": `Enlace de ${g.titulo}` });
+  linkInput.addEventListener("focus", () => linkInput.select());
+  const copyBtn = el("button", { class: "admin-btn-small", type: "button", text: "Copiar" });
+  copyBtn.addEventListener("click", () => copy(linkInput.value, copyBtn));
+
+  const select = el("select", { "aria-label": `Quién puede ver ${g.titulo}` },
+    ...Object.entries(ESTADOS).map(([value, label]) => {
+      const opt = el("option", { value, text: label });
+      if (value === g.estado) opt.selected = true;
+      return opt;
+    }),
+  );
+  select.addEventListener("change", async () => {
+    select.disabled = true;
+    try {
+      await api(`galerias/${encodeURIComponent(g.slug)}`, { method: "PUT", body: JSON.stringify({ estado: select.value }) });
+      listMsg.classList.remove("is-error");
+      listMsg.textContent = `"${g.titulo}" ahora es: ${ESTADOS[select.value].toLowerCase()}.`;
+      load();
+    } catch (err) {
+      listMsg.classList.add("is-error");
+      listMsg.textContent = `No se pudo cambiar: ${err.message}`;
+      select.value = g.estado;
+      select.disabled = false;
+    }
+  });
+
+  // Borrar pide un segundo clic para confirmar.
+  const delBtn = el("button", { class: "admin-btn-small admin-btn-small--danger", type: "button", text: "Borrar" });
+  let confirmTimer;
+  delBtn.addEventListener("click", async () => {
+    if (!delBtn.classList.contains("is-confirm")) {
+      delBtn.classList.add("is-confirm");
+      delBtn.textContent = "¿Seguro? Borrar";
+      confirmTimer = setTimeout(() => { delBtn.classList.remove("is-confirm"); delBtn.textContent = "Borrar"; }, 4000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    delBtn.disabled = true;
+    try {
+      await api(`galerias/${encodeURIComponent(g.slug)}`, { method: "DELETE" });
+      listMsg.classList.remove("is-error");
+      listMsg.textContent = `Borraste "${g.titulo}" de la página. Las fotos siguen en tu Drive.`;
+      load();
+    } catch (err) {
+      listMsg.classList.add("is-error");
+      listMsg.textContent = `No se pudo borrar: ${err.message}`;
+      delBtn.disabled = false;
+    }
+  });
+
+  const openLink = el("a", { class: "admin-btn-small", href: galleryLink(g), target: "_blank", rel: "noopener", text: "Abrir" });
+  const driveLink = el("a", { class: "admin-btn-small", href: `https://drive.google.com/drive/folders/${g.carpeta}`, target: "_blank", rel: "noopener", text: "Drive" });
+
+  return el("li", { class: "admin-item" },
+    el("div", {},
+      el("p", { class: "admin-item__title" }, g.titulo, el("span", { class: `badge badge--${g.estado}`, text: ESTADOS[g.estado] })),
+      el("p", { class: "admin-item__meta", text: [g.fecha, g.creada ? `creada el ${new Date(g.creada).toLocaleDateString("es")}` : ""].filter(Boolean).join(" · ") }),
+      el("div", { class: "admin-item__link" }, linkInput, copyBtn),
+    ),
+    el("div", { class: "admin-item__actions" }, select, openLink, driveLink, delBtn),
+  );
+}
+
+async function load() {
+  try {
+    renderList(await api("galerias"));
+  } catch (err) {
+    listMsg.classList.add("is-error");
+    listMsg.textContent = `No se pudieron cargar las galerías: ${err.message}`;
+  }
+}
+
+// ---------- Revisar la carpeta al pegar el enlace ----------
+let lastChecked = "";
+async function checkFolder() {
+  const value = carpetaInput.value.trim();
+  if (!value || value === lastChecked) return;
+  lastChecked = value;
+  carpetaInfo.className = "field__hint";
+  carpetaInfo.textContent = "Revisando la carpeta…";
+  try {
+    const info = await api(`carpeta?url=${encodeURIComponent(value)}`);
+    const tabs = info.subcarpetas.length ? ` · pestañas: ${info.subcarpetas.join(", ")}` : "";
+    carpetaInfo.className = "field__hint is-ok";
+    carpetaInfo.textContent = `✓ ${info.nombre} · ${info.fotos} ${info.fotos === 1 ? "foto" : "fotos"}${tabs}`;
+    if (!tituloInput.value.trim()) tituloInput.value = info.nombre;
+  } catch (err) {
+    carpetaInfo.className = "field__hint is-error";
+    carpetaInfo.textContent = err.message;
+  }
+}
+carpetaInput.addEventListener("change", checkFolder);
+carpetaInput.addEventListener("paste", () => setTimeout(checkFolder, 0));
+
+// ---------- Crear ----------
+$("#form-nueva").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const submit = $("#f-submit");
+  const data = Object.fromEntries(new FormData(form));
+  submit.disabled = true;
+  formMsg.classList.remove("is-error");
+  formMsg.textContent = "Creando…";
+  try {
+    const g = await api("galerias", { method: "POST", body: JSON.stringify(data) });
+    form.reset();
+    lastChecked = "";
+    carpetaInfo.className = "field__hint";
+    carpetaInfo.textContent = "La carpeta debe estar compartida como \"Cualquier persona con el enlace\".";
+    formMsg.textContent = `Listo: creaste "${g.titulo}". Copia su enlace en la lista de abajo.`;
+    load();
+  } catch (err) {
+    formMsg.classList.add("is-error");
+    formMsg.textContent = err.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+// ---------- Inicio ----------
+api("yo").then(({ email }) => ($("#admin-user").textContent = email)).catch(() => {});
+load();

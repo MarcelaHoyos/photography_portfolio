@@ -1,0 +1,75 @@
+/* =========================================================
+   PANEL DE GALERÍAS — usa los colores y tipografías de styles.css
+   ========================================================= */
+.admin { max-width: 1040px; padding-top: 110px; }
+.admin__title { font-size: clamp(48px, 7vw, 88px); margin-bottom: 32px; }
+.admin-nav { gap: 22px; }
+.admin-user { font-size: 11px; letter-spacing: .06em; color: var(--accent); text-transform: none; }
+
+.admin-card {
+  border: 1px solid rgba(239,230,212,.14); border-radius: 10px;
+  padding: clamp(18px, 3vw, 28px); margin-bottom: 40px; background: rgba(255,255,255,.02);
+}
+.admin-card__title {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  color: var(--cream); font-size: 26px; letter-spacing: .01em; margin-bottom: 18px;
+}
+.admin-card__title span { color: var(--accent); }
+
+.admin-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; align-items: end; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field--wide { grid-column: 1 / -1; }
+.field--actions { grid-column: 1 / -1; }
+.field--actions .gal-btn { justify-self: start; }
+.field label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #fff; }
+.field input, .field select {
+  width: 100%; font: inherit; font-size: 14px; color: var(--text);
+  background: #151412; border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 11px 12px;
+}
+.field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.field__hint { font-size: 12px; color: rgba(239,230,212,.6); }
+.field__hint.is-ok { color: #9fd3a6; }
+.field__hint.is-error, .admin-msg.is-error { color: #f3a5a5; }
+.admin-msg { min-height: 1.4em; font-size: 13px; color: var(--accent); }
+
+.admin-list__head { display: flex; align-items: baseline; justify-content: space-between; }
+.admin-list { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
+.admin-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center;
+  border: 1px solid rgba(239,230,212,.12); border-radius: 10px; padding: 16px 18px; background: rgba(255,255,255,.02);
+}
+.admin-item__title { font-family: var(--font-display); text-transform: uppercase; color: var(--cream); font-size: 22px; line-height: 1.1; }
+.admin-item__meta { font-size: 12px; color: rgba(239,230,212,.65); margin-top: 4px; }
+.admin-item__link { display: flex; gap: 8px; align-items: center; margin-top: 10px; min-width: 0; }
+.admin-item__link input {
+  flex: 1; min-width: 0; font: inherit; font-size: 12px; color: var(--accent);
+  background: transparent; border: 1px dashed rgba(239,230,212,.2); border-radius: 6px; padding: 7px 9px;
+}
+.admin-item__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+.admin-item__actions select {
+  font: inherit; font-size: 12px; color: var(--text); background: #151412;
+  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 9px 10px;
+}
+.admin-btn-small {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+  border: 1px solid rgba(239,230,212,.35); color: var(--cream); border-radius: 6px; padding: 8px 12px;
+}
+.admin-btn-small:hover { border-color: var(--cream); }
+.admin-btn-small--danger { border-color: rgba(243,165,165,.5); color: #f3a5a5; }
+.admin-btn-small--danger.is-confirm { background: #f3a5a5; color: #1a0d0d; }
+.badge {
+  display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+}
+.badge--enlace { background: rgba(240,172,152,.18); color: var(--accent); }
+.badge--publica { background: rgba(159,211,166,.16); color: #9fd3a6; }
+.badge--privada { background: rgba(239,230,212,.12); color: rgba(239,230,212,.7); }
+
+@media (max-width: 760px) {
+  .admin-form { grid-template-columns: 1fr; }
+  .admin-item { grid-template-columns: 1fr; }
+  .admin-item__actions { justify-content: flex-start; }
+  .admin-nav { position: static; inset: auto; opacity: 1; pointer-events: auto; background: none; flex-direction: row; }
+  .admin-user { display: none; }
+  .admin-nav a { font-size: 10px; }
+}

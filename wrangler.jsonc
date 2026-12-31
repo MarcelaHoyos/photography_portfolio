@@ -1,17 +1,34 @@
-// Configuración de Cloudflare: publica este sitio estático como un Worker con archivos.
+// Configuración de Cloudflare: publica el sitio como un Worker con archivos.
 // El nombre debe coincidir con el del proyecto en Cloudflare.
 {
   "name": "photography-portfolio",
   "compatibility_date": "2026-10-01",
+  // Servidor: galerías (/api/galerias) y panel privado (/admin). Ver worker/index.js.
+  "main": "worker/index.js",
   // La página solo se publica en marcelahoyosfotografia.com, no en workers.dev.
   "workers_dev": false,
   "preview_urls": false,
   // Antes de publicar, copia solo los archivos de la página a dist/.
   "build": {
-    "command": "rm -rf dist && mkdir dist && cp -r index.html galerias.html css js images icons dist/ && rm -f dist/images/README.md"
+    "command": "rm -rf dist && mkdir dist && cp -r index.html galerias.html admin.html css js images icons dist/ && rm -f dist/images/README.md"
   },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Estas rutas pasan primero por el servidor (para leer galerías y proteger el panel).
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/admin.html"]
+  },
+  // Aquí se guardan las galerías que creas desde el panel.
+  "kv_namespaces": [
+    { "binding": "GALERIAS", "id": "95d8328516144ab9a701ce9b28703bac" }
+  ],
+  "vars": {
+    "SITE_ORIGIN": "https://marcelahoyosfotografia.com",
+    // La misma clave pública que usa js/galerias-config.js (solo lee carpetas compartidas).
+    "DRIVE_API_KEY": "AIzaSyBpt8BdmMKcWssj5tf1H-z_zLC5l-hUycY"
+  },
+  // ADMIN_EMAIL, TEAM_DOMAIN y POLICY_AUD se guardan en Cloudflare (no en el código)
+  // y no se borran al publicar.
+  "keep_vars": true
 }

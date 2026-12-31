@@ -3,7 +3,7 @@
 // con el diseño del portafolio. La configuración está en
 // js/galerias-config.js y las instrucciones en GALERIAS.md.
 // =========================================================
-const CFG = window.GALERIAS_CONFIG || { apiKey: "", galerias: [] };
+const CFG = window.GALERIAS_CONFIG || { apiKey: "" };
 const API = "https://www.googleapis.com/drive/v3/files";
 const FOLDER = "application/vnd.google-apps.folder";
 const root = document.getElementById("galerias");
@@ -41,9 +41,14 @@ function folderId(value) {
   return /^[\w-]{10,}$/.test(id) ? id : "";
 }
 
-// "publica": aparece en la lista. "enlace": no aparece, pero se abre con su enlace directo.
-const isListed = (g) => g.estado === "publica";
-const isViewable = (g) => g.estado === "publica" || g.estado === "enlace";
+// Las galerías vienen del servidor (worker/index.js), que se administra desde /admin:
+// /api/galerias solo lista las públicas, y /api/galerias/<slug> abre también las "solo con enlace".
+async function fetchJson(path) {
+  const res = await fetch(path, { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Error ${res.status}`);
+  return res.json();
+}
 const imgUrl = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
 const downloadUrl = (id) => `https://drive.google.com/uc?export=download&id=${id}`;
 const folderUrl = (id) => `https://drive.google.com/drive/folders/${id}`;
@@ -128,8 +133,7 @@ const missingKey = () => notice(
 );
 
 // ---------- Índice de galerías ----------
-function renderIndex() {
-  const publicas = CFG.galerias.filter(isListed);
+async function renderIndex() {
   root.replaceChildren(
     el("header", { class: "gal-head" },
       el("h1", { class: "display", text: "Galerías" }),
@@ -137,6 +141,12 @@ function renderIndex() {
     ),
   );
   if (!CFG.apiKey) return root.append(missingKey());
+  let publicas;
+  try {
+    publicas = (await fetchJson("/api/galerias")) || [];
+  } catch {
+    return root.append(notice("No se pudieron cargar las galerías", "Intenta de nuevo en un momento.", false));
+  }
   if (!publicas.length) return root.append(notice("Pronto habrá galerías aquí", "Todavía no hay galerías públicas.", false));
 
   const grid = el("div", { class: "gal-cards" });
@@ -158,11 +168,14 @@ function renderIndex() {
 
 // ---------- Una galería ----------
 async function renderGallery(slug) {
-  const g = CFG.galerias.find((x) => x.slug === slug);
-  if (!g) return root.replaceChildren(notice("No encontramos esta galería", "Revisa que el enlace esté completo."));
-  if (!isViewable(g)) {
-    return root.replaceChildren(notice("Esta galería es privada", "Todavía no está disponible. Cuando esté lista recibirás el enlace."));
+  let g;
+  try {
+    g = await fetchJson(`/api/galerias/${encodeURIComponent(slug)}`);
+  } catch {
+    return root.replaceChildren(notice("No se pudo cargar la galería", "Intenta de nuevo en un momento."));
   }
+  // Una galería privada responde igual que una que no existe.
+  if (!g) return root.replaceChildren(notice("No encontramos esta galería", "Revisa que el enlace esté completo. Si es nueva, puede que todavía no esté disponible."));
   document.title = `${g.titulo} | Marcela Hoyos`;
   const id = folderId(g.carpeta);
   const favKey = `gal-fav:${g.slug}`;
