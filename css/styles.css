@@ -267,6 +267,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .contact__list a { color: var(--accent); }
 .contact__list a:hover { text-decoration: underline; }
 .contact__msg { text-transform: none; font-size: 12px; line-height: 1.7; margin-top: 22px; max-width: 70ch; }
+.contact__whatsapp {
+  display: inline-block; margin-top: 24px; padding: 15px 26px;
+  background: var(--cream); color: #111; font-size: 13px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.contact__whatsapp:hover, .contact__whatsapp:focus-visible { background: var(--accent); }
 .contact__polaroid { padding-bottom: 14px; transform: rotate(-2deg); margin-top: 10px; }
 .contact__polaroid .photo { aspect-ratio: 1 / 1.05; }
 .contact__cta { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); margin-top: 50px; }
