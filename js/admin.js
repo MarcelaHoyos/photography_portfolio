@@ -57,7 +57,10 @@ async function copy(text, button) {
 // ---------- Lista ----------
 function renderList(galleries) {
   count.textContent = galleries.length ? `(${galleries.length})` : "";
-  listMsg.textContent = galleries.length ? "" : "Todavía no tienes galerías. Crea la primera arriba.";
+  // Solo cambia el aviso si la lista está vacía o si todavía decía "Cargando…": así no se borra
+  // el mensaje de confirmación de la última acción.
+  if (!galleries.length) listMsg.textContent = "Todavía no tienes galerías. Crea la primera arriba.";
+  else if (listMsg.textContent === "Cargando…") listMsg.textContent = "";
   lista.replaceChildren(...galleries.map(renderItem));
 }
 
