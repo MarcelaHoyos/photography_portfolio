@@ -122,7 +122,7 @@ function notice(title, text, withBack = true) {
   return el("div", { class: "gal-notice" },
     el("h2", { class: "gal-notice__title", text: title }),
     el("p", { text }),
-    withBack ? el("a", { class: "gal-back", href: "galerias.html", text: "← Todas las galerías" }) : null,
+    withBack ? el("a", { class: "gal-back", href: "/", text: "← Ver portafolio" }) : null,
   );
 }
 
@@ -191,7 +191,10 @@ async function renderGallery(slug) {
   const downloadBtn = el("button", { class: "gal-btn", type: "button", text: "Descargar mis favoritas", onclick: downloadFavorites });
 
   root.replaceChildren(
-    el("a", { class: "gal-back", href: "galerias.html", text: "← Todas las galerías" }),
+    // Las galerías de clientes (solo con enlace) vuelven al portafolio, no a la lista pública.
+    g.listada
+      ? el("a", { class: "gal-back", href: "/galerias", text: "← Todas las galerías" })
+      : el("a", { class: "gal-back", href: "/", text: "← Ver portafolio" }),
     el("header", { class: "gal-head gal-head--gallery" },
       el("div", {},
         el("h1", { class: "display", text: g.titulo }),
@@ -270,7 +273,30 @@ async function renderGallery(slug) {
       ),
       favButton(photo),
     )));
+    layoutGrid();
   }
+
+  // Filas justificadas (js/mosaico.js): las horizontales se ven anchas, nada se recorta.
+  function layoutGrid() {
+    const items = [...grid.querySelectorAll(".gal-item")];
+    if (!items.length || !window.Mosaico) return;
+    const width = grid.getBoundingClientRect().width;
+    const narrow = width < 600;
+    const sizes = window.Mosaico.layout(visible.map((p) => p.w / p.h), width, {
+      gap: narrow ? 8 : 12,
+      targetHeight: narrow ? 200 : 380,
+    });
+    items.forEach((item, i) => {
+      item.style.width = `${sizes[i].width}px`;
+      item.style.height = `${sizes[i].height}px`;
+    });
+    grid.classList.add("is-justified");
+  }
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(layoutGrid, 150);
+  });
 
   // ---------- Descargar solo las favoritas ----------
   // Una foto se descarga directo; varias, juntas en un .zip con sus archivos originales.

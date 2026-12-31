@@ -55,7 +55,8 @@ async function writeGalleries(env, list) {
   await env.GALERIAS.put(KV_KEY, JSON.stringify(list));
 }
 
-const publicView = ({ slug, titulo, fecha, carpeta }) => ({ slug, titulo, fecha, carpeta });
+// "listada" le dice a la página si la galería aparece en la lista pública (para el botón de volver).
+const publicView = ({ slug, titulo, fecha, carpeta, estado }) => ({ slug, titulo, fecha, carpeta, listada: estado === "publica" });
 
 // Acepta el enlace completo de la carpeta o solo su ID.
 function folderId(value) {
