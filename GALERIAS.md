@@ -34,6 +34,13 @@ Para que nadie más vea las fotos, deja la carpeta en Drive como **Restringido**
 esté en **Privada** o la borres. **Borrar** en el panel solo quita la galería de la página:
 las fotos siguen en tu Drive.
 
+## Etiquetas para agrupar
+
+Al crear o editar una galería puedes ponerle etiquetas separadas por comas (`Bodas, 2026`), hasta 10.
+Encima de la lista aparece un botón por etiqueta: tócalo para ver solo ese grupo. **Sin etiqueta**
+muestra las que faltan por organizar. Las etiquetas solo se ven en el panel, nunca en la página
+ni en el enlace del cliente.
+
 ## Favoritas de tus clientes
 
 Cada persona puede marcar fotos con ♥ y luego tocar **Descargar mis favoritas**: si es una foto se

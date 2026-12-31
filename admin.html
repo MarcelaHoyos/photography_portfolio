@@ -52,6 +52,12 @@
           </select>
           <p class="field__hint" id="f-estado-hint">Solo con el enlace: para clientes. Pública: aparece en Galerías. Privada: nadie la ve.</p>
         </div>
+        <div class="field field--wide">
+          <label for="f-etiquetas">Etiquetas (opcional)</label>
+          <input id="f-etiquetas" name="etiquetas" maxlength="300" placeholder="Bodas, 2026" autocomplete="off" aria-describedby="f-etiquetas-hint">
+          <div class="tags" id="f-etiquetas-sugeridas" hidden></div>
+          <p class="field__hint" id="f-etiquetas-hint">Sepáralas con comas. Solo las ves tú en este panel.</p>
+        </div>
         <div class="field field--actions">
           <button class="gal-btn gal-btn--solid" type="submit" id="f-submit">Crear galería</button>
         </div>
@@ -64,6 +70,7 @@
       <div class="admin-list__head">
         <h2 class="admin-card__title" id="lista-title">Galerías <span id="count"></span></h2>
       </div>
+      <div class="tags admin-filter" id="filtro" role="group" aria-label="Filtrar por etiqueta" hidden></div>
       <p class="admin-msg" id="list-msg" role="status">Cargando…</p>
       <ul class="admin-list" id="lista"></ul>
     </section>

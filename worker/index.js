@@ -55,6 +55,7 @@ async function writeGalleries(env, list) {
   await env.GALERIAS.put(KV_KEY, JSON.stringify(list));
 }
 
+// Las etiquetas son solo para organizar el panel: no salen en la API pública.
 // "listada" le dice a la página si la galería aparece en la lista pública (para el botón de volver).
 const publicView = ({ slug, titulo, fecha, carpeta, estado }) => ({ slug, titulo, fecha, carpeta, listada: estado === "publica" });
 
@@ -264,15 +265,34 @@ function sameOrigin(request, url) {
   return !origin || origin === url.origin;
 }
 
-function cleanGallery(input, existing = {}) {
+// ---------- Etiquetas ----------
+const MAX_TAGS = 10;
+const MAX_TAG_LENGTH = 30;
+// Para comparar sin importar mayúsculas ni tildes: "Bogotá" y "bogota" son la misma etiqueta.
+const tagKey = (tag) => tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+// Acepta una lista o un texto separado por comas. Si la etiqueta ya existe en otra galería,
+// usa la misma escritura para que no queden grupos repetidos.
+function cleanTags(input, others) {
+  const known = new Map(others.flatMap((g) => g.etiquetas || []).map((t) => [tagKey(t), t]));
+  const result = new Map();
+  for (const raw of Array.isArray(input) ? input : String(input ?? "").split(",")) {
+    const tag = String(raw).replace(/[,\s]+/g, " ").trim().slice(0, MAX_TAG_LENGTH).trim();
+    if (tag && !result.has(tagKey(tag))) result.set(tagKey(tag), known.get(tagKey(tag)) || tag);
+  }
+  return [...result.values()].slice(0, MAX_TAGS);
+}
+
+function cleanGallery(input, existing = {}, others = []) {
   const titulo = String(input.titulo ?? existing.titulo ?? "").trim().slice(0, 120);
   const fecha = String(input.fecha ?? existing.fecha ?? "").trim().slice(0, 60);
   const carpeta = input.carpeta !== undefined ? folderId(input.carpeta) : existing.carpeta;
   const estado = input.estado ?? existing.estado;
+  const etiquetas = input.etiquetas !== undefined ? cleanTags(input.etiquetas, others) : existing.etiquetas || [];
   if (!titulo) return { error: "Falta el título." };
   if (!carpeta) return { error: "El enlace de la carpeta de Drive no es válido." };
   if (!ESTADOS.includes(estado)) return { error: "El estado no es válido." };
-  return { value: { titulo, fecha, carpeta, estado } };
+  return { value: { titulo, fecha, carpeta, estado, etiquetas } };
 }
 
 async function adminApi(request, env, url, session) {
@@ -318,9 +338,9 @@ async function adminApi(request, env, url, session) {
     if (method === "POST") {
       const body = await readBody(request);
       if (!body) return json({ error: "Datos inválidos." }, 400);
-      const { value, error } = cleanGallery({ estado: "enlace", ...body });
-      if (error) return json({ error }, 400);
       const list = await readGalleries(env);
+      const { value, error } = cleanGallery({ estado: "enlace", ...body }, {}, list);
+      if (error) return json({ error }, 400);
       const gallery = { slug: `${slugify(value.titulo)}-${randomSuffix()}`, ...value, creada: new Date().toISOString() };
       list.unshift(gallery);
       await writeGalleries(env, list);
@@ -337,7 +357,7 @@ async function adminApi(request, env, url, session) {
     if (method === "PUT") {
       const body = await readBody(request);
       if (!body) return json({ error: "Datos inválidos." }, 400);
-      const { value, error } = cleanGallery(body, list[index]);
+      const { value, error } = cleanGallery(body, list[index], list.filter((_, i) => i !== index));
       if (error) return json({ error }, 400);
       list[index] = { ...list[index], ...value };
       await writeGalleries(env, list);

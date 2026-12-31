@@ -77,6 +77,22 @@
 .admin-item__edit input:first-child { flex: 1 1 260px; min-width: 0; }
 .admin-item__edit input:nth-child(2) { flex: 0 1 180px; min-width: 0; }
 .admin-item__edit input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.admin-item__edit .admin-item__tags-input { flex: 1 1 100%; min-width: 0; }
+.admin-item__edit .tags { flex: 1 1 100%; height: auto; }
+/* Etiquetas para agrupar las galerías */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags[hidden] { display: none; }
+.tag {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 14px; max-width: 100%;
+  font-size: 12px; color: var(--text); border: 1px solid rgba(239,230,212,.25); border-radius: 999px;
+}
+.tag:hover { border-color: var(--cream); }
+.tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tag[aria-pressed="true"] { background: var(--cream); color: var(--bg); border-color: var(--cream); font-weight: 600; }
+.tag__n { font-size: 11px; opacity: .65; }
+.admin-filter { margin-bottom: 12px; }
+.admin-item__tags { margin-top: 10px; }
+.admin-item__tags .tag { min-height: 28px; padding: 0 11px; }
 /* Botón con aspecto de enlace (sugerencia de título) */
 .link-btn { color: var(--accent); text-decoration: underline; font-size: inherit; padding: 0; }
 .admin-btn-small--danger { border-color: rgba(243,165,165,.5); color: #f3a5a5; }

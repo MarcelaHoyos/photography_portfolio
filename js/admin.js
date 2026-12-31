@@ -16,6 +16,13 @@ const count = $("#count");
 const carpetaInput = $("#f-carpeta");
 const carpetaInfo = $("#f-carpeta-info");
 const tituloInput = $("#f-titulo");
+const filtro = $("#filtro");
+const etiquetasInput = $("#f-etiquetas");
+const etiquetasSugeridas = $("#f-etiquetas-sugeridas");
+
+let galleries = [];
+// Filtro activo: null = todas, "" = sin etiqueta, o el nombre de una etiqueta.
+let activeTag = null;
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -54,14 +61,62 @@ async function copy(text, button) {
   setTimeout(() => (button.textContent = "Copiar"), 1800);
 }
 
+// ---------- Etiquetas ----------
+const tagsOf = (g) => g.etiquetas || [];
+const tagKey = (tag) => tag.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const allTags = () => [...new Set(galleries.flatMap(tagsOf))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+const splitTags = (text) => text.split(",").map((t) => t.trim()).filter(Boolean);
+const matches = (g) => activeTag === null || (activeTag === "" ? !tagsOf(g).length : tagsOf(g).includes(activeTag));
+
+function setFilter(tag) {
+  activeTag = tag;
+  listMsg.classList.remove("is-error");
+  listMsg.textContent = "";
+  renderList();
+}
+
+function renderFilter() {
+  const tags = allTags();
+  // Si la etiqueta activa ya no existe, vuelve a mostrar todas.
+  if (activeTag && !tags.includes(activeTag)) activeTag = null;
+  const untagged = galleries.filter((g) => !tagsOf(g).length).length;
+  if (!tags.length || (activeTag === "" && !untagged)) activeTag = null;
+  filtro.hidden = !tags.length;
+  const options = [[null, "Todas", galleries.length], ...tags.map((t) => [t, t, galleries.filter((g) => tagsOf(g).includes(t)).length])];
+  if (untagged) options.push(["", "Sin etiqueta", untagged]);
+  filtro.replaceChildren(...options.map(([value, label, n]) =>
+    el("button", { class: "tag", type: "button", "aria-pressed": String(value === activeTag), onclick: () => setFilter(value) },
+      label, el("span", { class: "tag__n", text: String(n) }))));
+}
+
+// Botones con las etiquetas que ya usas: un toque la agrega al campo y otro la quita.
+function renderSuggestions(input, box) {
+  const tags = allTags();
+  const current = splitTags(input.value).map(tagKey);
+  box.hidden = !tags.length;
+  box.replaceChildren(...tags.map((t) => {
+    const on = current.includes(tagKey(t));
+    return el("button", { class: "tag", type: "button", "aria-pressed": String(on), text: t, onclick: () => {
+      const now = splitTags(input.value);
+      input.value = (on ? now.filter((x) => tagKey(x) !== tagKey(t)) : [...now, t]).join(", ");
+      const i = tags.indexOf(t);
+      renderSuggestions(input, box);
+      box.children[i]?.focus();
+    } });
+  }));
+}
+etiquetasInput.addEventListener("input", () => renderSuggestions(etiquetasInput, etiquetasSugeridas));
+
 // ---------- Lista ----------
-function renderList(galleries) {
+function renderList() {
+  renderFilter();
+  renderSuggestions(etiquetasInput, etiquetasSugeridas);
   count.textContent = galleries.length ? `(${galleries.length})` : "";
   // Solo cambia el aviso si la lista está vacía o si todavía decía "Cargando…": así no se borra
   // el mensaje de confirmación de la última acción.
   if (!galleries.length) listMsg.textContent = "Todavía no tienes galerías. Crea la primera arriba.";
   else if (listMsg.textContent === "Cargando…") listMsg.textContent = "";
-  lista.replaceChildren(...galleries.map(renderItem));
+  lista.replaceChildren(...galleries.filter(matches).map(renderItem));
 }
 
 function renderItem(g) {
@@ -116,24 +171,29 @@ function renderItem(g) {
     }
   });
 
-  // Editar título y fecha: el enlace de la galería no cambia.
+  // Editar título, fecha y etiquetas: el enlace de la galería no cambia.
   const editBtn = el("button", { class: "admin-btn-small", type: "button", text: "Editar" });
   editBtn.addEventListener("click", () => {
     const tituloEdit = el("input", { value: g.titulo, maxlength: "120", "aria-label": "Título" });
     const fechaEdit = el("input", { value: g.fecha || "", maxlength: "60", placeholder: "Fecha", "aria-label": "Fecha" });
+    const tagsEdit = el("input", { class: "admin-item__tags-input", value: tagsOf(g).join(", "), maxlength: "300", placeholder: "Etiquetas, separadas por comas", "aria-label": "Etiquetas, separadas por comas" });
+    const tagsBox = el("div", { class: "tags" });
+    tagsEdit.addEventListener("input", () => renderSuggestions(tagsEdit, tagsBox));
+    renderSuggestions(tagsEdit, tagsBox);
     const save = el("button", { class: "admin-btn-small admin-btn-small--solid", type: "submit", text: "Guardar" });
     const cancel = el("button", { class: "admin-btn-small", type: "button", text: "Cancelar", onclick: () => item.replaceWith(renderItem(g)) });
-    const form = el("form", { class: "admin-item__edit" }, tituloEdit, fechaEdit, save, cancel);
+    const form = el("form", { class: "admin-item__edit" }, tituloEdit, fechaEdit, tagsEdit, tagsBox, save, cancel);
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       save.disabled = true;
       try {
         const updated = await api(`galerias/${encodeURIComponent(g.slug)}`, {
-          method: "PUT", body: JSON.stringify({ titulo: tituloEdit.value, fecha: fechaEdit.value }),
+          method: "PUT", body: JSON.stringify({ titulo: tituloEdit.value, fecha: fechaEdit.value, etiquetas: tagsEdit.value }),
         });
         listMsg.classList.remove("is-error");
         listMsg.textContent = `Guardaste los cambios de "${updated.titulo}". El enlace sigue igual.`;
-        item.replaceWith(renderItem(updated));
+        galleries = galleries.map((x) => (x.slug === updated.slug ? updated : x));
+        renderList();
       } catch (err) {
         listMsg.classList.add("is-error");
         listMsg.textContent = `No se pudo guardar: ${err.message}`;
@@ -152,6 +212,10 @@ function renderItem(g) {
   const header = el("div", {},
     el("p", { class: "admin-item__title" }, g.titulo, el("span", { class: `badge badge--${g.estado}`, text: ESTADOS[g.estado] })),
     el("p", { class: "admin-item__meta", text: [g.fecha, g.creada ? `creada el ${new Date(g.creada).toLocaleDateString("es")}` : ""].filter(Boolean).join(" · ") }),
+    tagsOf(g).length
+      ? el("div", { class: "tags admin-item__tags" }, tagsOf(g).map((t) =>
+        el("button", { class: "tag", type: "button", text: t, "aria-label": `Ver galerías con la etiqueta ${t}`, onclick: () => setFilter(t) })))
+      : null,
   );
   const item = el("li", { class: "admin-item" },
     header,
@@ -162,7 +226,8 @@ function renderItem(g) {
 
 async function load() {
   try {
-    renderList(await api("galerias"));
+    galleries = await api("galerias");
+    renderList();
   } catch (err) {
     listMsg.classList.add("is-error");
     listMsg.textContent = `No se pudieron cargar las galerías: ${err.message}`;
@@ -205,6 +270,7 @@ $("#form-nueva").addEventListener("submit", async (e) => {
   try {
     const g = await api("galerias", { method: "POST", body: JSON.stringify(data) });
     form.reset();
+    activeTag = null; // para que la galería nueva se vea en la lista
     lastChecked = "";
     carpetaInfo.className = "field__hint";
     carpetaInfo.textContent = "La carpeta debe estar compartida como \"Cualquier persona con el enlace\".";
