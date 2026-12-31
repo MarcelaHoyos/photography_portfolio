@@ -4,7 +4,8 @@ La página `galerias` muestra carpetas de Google Drive con el diseño del portaf
 pestañas por subcarpeta, fotos en mosaico, vista en grande, favoritas (♥) y descarga.
 
 Las galerías se manejan desde el **panel privado**: **https://marcelahoyosfotografia.com/admin**.
-Solo entra el correo autorizado en Cloudflare Access (llega un código al correo).
+Se entra con contraseña. La sesión dura 7 días en ese navegador, y puedes cambiar la contraseña
+desde el mismo panel (al cambiarla se cierran las sesiones en otros dispositivos).
 
 ---
 
@@ -46,9 +47,10 @@ se guardan solo en el navegador de esa persona.
 - **Servidor:** `worker/index.js` (Cloudflare Worker). Entrega la página, la API pública
   `/api/galerias` y el panel `/admin`.
 - **Datos:** las galerías se guardan en Workers KV (binding `GALERIAS`, clave `galerias`).
-- **Seguridad del panel:** Cloudflare Access protege `/admin*`. Además, el servidor verifica el
-  token de Access (firma, aplicación, vencimiento y correo). Si faltan las variables
-  `TEAM_DOMAIN`, `POLICY_AUD` o `ADMIN_EMAIL` en Cloudflare, el panel queda bloqueado.
+- **Seguridad del panel:** contraseña cifrada con PBKDF2 en KV (clave `admin_password`) y sesión en
+  una cookie firmada (HMAC) con el secreto `SESSION_SECRET`, guardado en Cloudflare. Tras 5 intentos
+  fallidos, esa conexión espera 15 minutos. Si falta el secreto o la contraseña, el panel queda bloqueado.
+- **¿Olvidaste la contraseña?** Pide que la restablezcan: se reemplaza la clave `admin_password` en KV.
 - **Clave de Google:** está en `js/galerias-config.js` y en `wrangler.jsonc`. Está limitada a
   `marcelahoyosfotografia.com` y a la Google Drive API, y solo lee carpetas compartidas.
 

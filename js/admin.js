@@ -36,6 +36,8 @@ async function api(path, options = {}) {
     credentials: "same-origin",
   });
   const data = await res.json().catch(() => ({}));
+  // Si la sesión terminó, vuelve a la pantalla de entrada.
+  if (res.status === 401) { location.href = "/admin"; throw new Error(data.error || "Sesión terminada"); }
   if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
   return data;
 }
@@ -180,6 +182,31 @@ $("#form-nueva").addEventListener("submit", async (e) => {
   }
 });
 
+// ---------- Cambiar contraseña ----------
+$("#form-clave").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const msg = $("#clave-msg");
+  const data = Object.fromEntries(new FormData(form));
+  msg.classList.remove("is-error");
+  if (data.nueva.length < 10) {
+    msg.classList.add("is-error");
+    msg.textContent = "La nueva contraseña debe tener al menos 10 caracteres.";
+    return;
+  }
+  $("#c-submit").disabled = true;
+  msg.textContent = "Guardando…";
+  try {
+    await api("contrasena", { method: "POST", body: JSON.stringify(data) });
+    form.reset();
+    msg.textContent = "Listo: cambiaste la contraseña. Úsala la próxima vez que entres.";
+  } catch (err) {
+    msg.classList.add("is-error");
+    msg.textContent = err.message;
+  } finally {
+    $("#c-submit").disabled = false;
+  }
+});
+
 // ---------- Inicio ----------
-api("yo").then(({ email }) => ($("#admin-user").textContent = email)).catch(() => {});
 load();

@@ -4,12 +4,12 @@
 .admin { max-width: 1040px; padding-top: 110px; }
 .admin__title { font-size: clamp(48px, 7vw, 88px); margin-bottom: 32px; }
 .admin-nav { gap: 22px; }
-.admin-user { font-size: 11px; letter-spacing: .06em; color: var(--accent); text-transform: none; }
 
 .admin-card {
   border: 1px solid rgba(239,230,212,.14); border-radius: 10px;
   padding: clamp(18px, 3vw, 28px); margin-bottom: 40px; background: rgba(255,255,255,.02);
 }
+.admin-card--small { margin-top: 48px; }
 .admin-card__title {
   font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
   color: var(--cream); font-size: 26px; letter-spacing: .01em; margin-bottom: 18px;
@@ -70,6 +70,21 @@
   .admin-item { grid-template-columns: 1fr; }
   .admin-item__actions { justify-content: flex-start; }
   .admin-nav { position: static; inset: auto; opacity: 1; pointer-events: auto; background: none; flex-direction: row; }
-  .admin-user { display: none; }
   .admin-nav a { font-size: 10px; }
 }
+
+/* Pantalla de entrada */
+.login {
+  min-height: 100vh; display: grid; align-content: center; justify-items: start; gap: 24px;
+  max-width: 420px; margin: 0 auto; padding: 40px max(20px, env(safe-area-inset-left, 0px));
+}
+.login__title { font-size: clamp(44px, 10vw, 72px); }
+.login__form { display: grid; gap: 10px; width: 100%; }
+.login__form label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #fff; }
+.login__form input {
+  font: inherit; font-size: 15px; color: var(--text); background: #151412;
+  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 12px;
+}
+.login__form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.login__form .gal-btn { justify-self: start; margin-top: 6px; }
+.login__msg { min-height: 1.4em; font-size: 13px; color: var(--accent); }

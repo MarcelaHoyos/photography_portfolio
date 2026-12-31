@@ -18,8 +18,8 @@
   <header class="nav is-scrolled">
     <a href="index.html" class="nav__logo">MH</a>
     <nav class="nav__links admin-nav">
-      <span class="admin-user" id="admin-user"></span>
       <a href="galerias.html">Ver galerías públicas</a>
+      <a href="/admin/logout" class="nav__cta">Salir</a>
     </nav>
   </header>
 
@@ -65,6 +65,25 @@
       </div>
       <p class="admin-msg" id="list-msg" role="status">Cargando…</p>
       <ul class="admin-list" id="lista"></ul>
+    </section>
+    <!-- Cambiar la contraseña del panel -->
+    <section class="admin-card admin-card--small" aria-labelledby="clave-title">
+      <h2 class="admin-card__title" id="clave-title">Cambiar contraseña</h2>
+      <form id="form-clave" class="admin-form" novalidate>
+        <div class="field">
+          <label for="c-actual">Contraseña actual</label>
+          <input id="c-actual" name="actual" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="c-nueva">Nueva contraseña</label>
+          <input id="c-nueva" name="nueva" type="password" autocomplete="new-password" minlength="10" required>
+          <p class="field__hint">Mínimo 10 caracteres. Al cambiarla se cierra la sesión en tus otros dispositivos.</p>
+        </div>
+        <div class="field field--actions">
+          <button class="gal-btn" type="submit" id="c-submit">Cambiar contraseña</button>
+        </div>
+        <p class="admin-msg field--wide" id="clave-msg" role="status"></p>
+      </form>
     </section>
   </main>
 

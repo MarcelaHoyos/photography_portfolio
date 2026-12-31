@@ -3,9 +3,10 @@
 //
 // - Entrega los archivos de la página (index.html, galerias.html, fotos…).
 // - /api/galerias: lista pública de galerías y datos de cada galería.
-// - /admin: panel para crear, cambiar y borrar galerías. Solo entra quien
-//   Cloudflare Access deje pasar (código al correo). Si Access no está
-//   configurado, el panel queda bloqueado.
+// - /admin: panel para crear, cambiar y borrar galerías, protegido con contraseña.
+//   La contraseña se guarda cifrada en KV (clave "admin_password") y la sesión es
+//   una cookie firmada con el secreto SESSION_SECRET. Si falta alguno de los dos,
+//   el panel queda bloqueado.
 //
 // Las galerías se guardan en Workers KV (binding GALERIAS, clave "galerias").
 // =========================================================
@@ -24,9 +25,14 @@ export default {
       return publicApi(request, env, path);
     }
     if (path === "/admin" || path === "/admin/" || path === "/admin.html" || path.startsWith("/admin/")) {
-      const auth = await checkAccess(request, env);
-      if (!auth.ok) return denied(auth.reason, path.startsWith("/admin/api/"));
-      if (path.startsWith("/admin/api/")) return adminApi(request, env, url, auth.email);
+      if (path === "/admin/login") return login(request, env, url);
+      if (path === "/admin/logout") return logout(request, url);
+      const session = await checkSession(request, env);
+      if (!session.ok) {
+        if (path.startsWith("/admin/api/")) return json({ error: "Tu sesión terminó. Vuelve a entrar.", reason: session.reason }, 401);
+        return loginPage(session.reason === "not_configured");
+      }
+      if (path.startsWith("/admin/api/")) return adminApi(request, env, url, session);
       return env.ASSETS.fetch(new Request(new URL("/admin", url), request));
     }
     return env.ASSETS.fetch(request);
@@ -86,61 +92,133 @@ async function publicApi(request, env, path) {
   return json(publicView(g));
 }
 
-// ---------- Cloudflare Access ----------
-function denied(reason, asJson) {
-  if (asJson) return json({ error: "Acceso restringido", reason }, 403);
-  return new Response(
-    `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Acceso restringido</title>
-<body style="font-family:system-ui,sans-serif;background:#0a0a0a;color:#efe6d4;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;text-align:center">
-<div><h1 style="font-weight:600">Acceso restringido</h1><p>Esta página es solo para administrar las galerías.</p></div></body>`,
-    { status: 403, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
-  );
+// ---------- Contraseña y sesión ----------
+const PASSWORD_KEY = "admin_password";
+const SESSION_COOKIE = "mh_admin";
+const SESSION_DAYS = 7;
+const MAX_FAILS = 5;
+const LOCK_SECONDS = 15 * 60;
+const enc = new TextEncoder();
+
+const toHex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+const fromHex = (hex) => new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)));
+
+// Cifra la contraseña con PBKDF2 (SHA-256) y una sal al azar.
+async function hashPassword(password, saltHex, iterations) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: fromHex(saltHex), iterations }, key, 256);
+  return toHex(bits);
 }
 
-function b64urlToBytes(s) {
-  const b64 = s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=");
-  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
-let certsCache = { at: 0, keys: [] };
-async function accessKeys(teamDomain) {
-  if (Date.now() - certsCache.at < 10 * 60 * 1000 && certsCache.keys.length) return certsCache.keys;
-  const res = await fetch(`https://${teamDomain}/cdn-cgi/access/certs`);
-  if (!res.ok) throw new Error("certs");
-  const { keys } = await res.json();
-  certsCache = { at: Date.now(), keys };
-  return keys;
+async function hmac(secret, data) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return toHex(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
 }
 
-// Verifica el token que Cloudflare Access agrega a cada pedido ya autorizado.
-async function checkAccess(request, env) {
-  const team = env.TEAM_DOMAIN;
-  const aud = env.POLICY_AUD;
-  const allowed = String(env.ADMIN_EMAIL || "").toLowerCase().split(",").map((e) => e.trim()).filter(Boolean);
-  if (!team || !aud || !allowed.length) return { ok: false, reason: "not_configured" };
+async function passwordRecord(env) {
+  return env.GALERIAS.get(PASSWORD_KEY, "json");
+}
 
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token) return { ok: false, reason: "no_token" };
-  try {
-    const [h, p, sig] = token.split(".");
-    const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(h)));
-    const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
-    const jwk = (await accessKeys(team)).find((k) => k.kid === header.kid);
-    if (!jwk || header.alg !== "RS256") return { ok: false, reason: "bad_key" };
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlToBytes(sig), new TextEncoder().encode(`${h}.${p}`));
-    if (!valid) return { ok: false, reason: "bad_signature" };
-    const now = Math.floor(Date.now() / 1000);
-    const auds = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-    if (!auds.includes(aud)) return { ok: false, reason: "bad_aud" };
-    if (payload.iss !== `https://${team}`) return { ok: false, reason: "bad_iss" };
-    if (!payload.exp || payload.exp < now) return { ok: false, reason: "expired" };
-    const email = String(payload.email || "").toLowerCase();
-    if (!allowed.includes(email)) return { ok: false, reason: "bad_email" };
-    return { ok: true, email };
-  } catch {
-    return { ok: false, reason: "invalid_token" };
+async function makeSessionCookie(env, record) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
+  const payload = `${exp}.${record.version}`;
+  const value = `${payload}.${await hmac(env.SESSION_SECRET, payload)}`;
+  return `${SESSION_COOKIE}=${value}; Path=/admin; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Strict`;
+}
+
+function readCookie(request, name) {
+  const match = (request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return match ? match[1] : "";
+}
+
+// La sesión vale si la firma es correcta, no venció y es de la contraseña actual.
+async function checkSession(request, env) {
+  const record = await passwordRecord(env);
+  if (!env.SESSION_SECRET || !record) return { ok: false, reason: "not_configured" };
+  const [exp, version, sig] = readCookie(request, SESSION_COOKIE).split(".");
+  if (!exp || !version || !sig) return { ok: false, reason: "no_session" };
+  if (!safeEqual(sig, await hmac(env.SESSION_SECRET, `${exp}.${version}`))) return { ok: false, reason: "bad_signature" };
+  if (Number(exp) < Date.now() / 1000) return { ok: false, reason: "expired" };
+  if (Number(version) !== record.version) return { ok: false, reason: "old_password" };
+  return { ok: true, record };
+}
+
+function clientIp(request) {
+  return request.headers.get("CF-Connecting-IP") || "local";
+}
+
+async function login(request, env, url) {
+  if (request.method !== "POST") return Response.redirect(new URL("/admin", url), 303);
+  if (!sameOrigin(request, url)) return json({ error: "Origen no permitido" }, 403);
+  const record = await passwordRecord(env);
+  if (!env.SESSION_SECRET || !record) return json({ error: "El panel todavía no está configurado." }, 503);
+
+  // Después de varios intentos fallidos, esa conexión espera 15 minutos.
+  const failKey = `login_fail:${clientIp(request)}`;
+  const fails = Number(await env.GALERIAS.get(failKey)) || 0;
+  if (fails >= MAX_FAILS) return json({ error: "Demasiados intentos. Espera 15 minutos y vuelve a intentar." }, 429);
+
+  const body = await readBody(request);
+  const password = String(body?.password || "");
+  const hash = await hashPassword(password, record.salt, record.iterations);
+  if (!password || !safeEqual(hash, record.hash)) {
+    await env.GALERIAS.put(failKey, String(fails + 1), { expirationTtl: LOCK_SECONDS });
+    const left = MAX_FAILS - fails - 1;
+    return json({ error: left > 0 ? `Contraseña incorrecta. Te quedan ${left} ${left === 1 ? "intento" : "intentos"}.` : "Demasiados intentos. Espera 15 minutos y vuelve a intentar." }, 401);
   }
+  if (fails) await env.GALERIAS.delete(failKey);
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeSessionCookie(env, record) },
+  });
+}
+
+function logout(request, url) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: new URL("/admin", url).toString(), "Set-Cookie": `${SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict` },
+  });
+}
+
+function loginPage(notConfigured) {
+  const form = notConfigured
+    ? `<p class="login__msg">El panel todavía no está configurado.</p>`
+    : `<form id="login" class="login__form">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus>
+        <button class="gal-btn gal-btn--solid" type="submit">Entrar</button>
+        <p class="login__msg" id="msg" role="status"></p>
+      </form>
+      <script>
+        document.getElementById("login").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const msg = document.getElementById("msg");
+          const btn = e.target.querySelector("button");
+          btn.disabled = true; msg.textContent = "Entrando…";
+          try {
+            const res = await fetch("/admin/login", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ password: document.getElementById("password").value }) });
+            if (res.ok) return location.reload();
+            msg.textContent = (await res.json().catch(() => ({}))).error || "No se pudo entrar.";
+          } catch { msg.textContent = "Sin conexión. Intenta de nuevo."; }
+          btn.disabled = false;
+        });
+      </script>`;
+  return new Response(
+    `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Entrar | Panel</title>
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/galerias.css"><link rel="stylesheet" href="/css/admin.css">
+</head><body><main class="login"><h1 class="display login__title">Mis galerías</h1>${form}</main></body></html>`,
+    { status: notConfigured ? 503 : 401, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+  );
 }
 
 // ---------- Drive (para revisar una carpeta antes de crear la galería) ----------
@@ -196,7 +274,7 @@ function cleanGallery(input, existing = {}) {
   return { value: { titulo, fecha, carpeta, estado } };
 }
 
-async function adminApi(request, env, url, email) {
+async function adminApi(request, env, url, session) {
   const path = url.pathname;
   const method = request.method;
   if (method !== "GET" && !sameOrigin(request, url)) return json({ error: "Origen no permitido" }, 403);
@@ -204,7 +282,23 @@ async function adminApi(request, env, url, email) {
     return json({ error: "Formato no permitido" }, 415);
   }
 
-  if (path === "/admin/api/yo" && method === "GET") return json({ email });
+  // Cambiar la contraseña: cierra las sesiones de otros dispositivos y renueva la de este.
+  if (path === "/admin/api/contrasena" && method === "POST") {
+    const body = await readBody(request);
+    const actual = String(body?.actual || "");
+    const nueva = String(body?.nueva || "");
+    const record = session.record;
+    if (!safeEqual(await hashPassword(actual, record.salt, record.iterations), record.hash)) {
+      return json({ error: "La contraseña actual no es correcta." }, 400);
+    }
+    if (nueva.length < 10) return json({ error: "La nueva contraseña debe tener al menos 10 caracteres." }, 400);
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    const updated = { salt, iterations: record.iterations, hash: await hashPassword(nueva, salt, record.iterations), version: record.version + 1 };
+    await env.GALERIAS.put(PASSWORD_KEY, JSON.stringify(updated));
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Set-Cookie": await makeSessionCookie(env, updated) },
+    });
+  }
 
   if (path === "/admin/api/carpeta" && method === "GET") {
     const id = folderId(url.searchParams.get("url"));
