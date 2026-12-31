@@ -36,7 +36,7 @@
 .admin-list__head { display: flex; align-items: baseline; justify-content: space-between; }
 .admin-list { list-style: none; display: grid; gap: 12px; margin-top: 8px; }
 .admin-item {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: end;
   border: 1px solid rgba(239,230,212,.12); border-radius: 10px; padding: 16px 18px; background: rgba(255,255,255,.02);
 }
 .admin-item__title { font-family: var(--font-display); text-transform: uppercase; color: var(--cream); font-size: 22px; line-height: 1.1; }
@@ -47,9 +47,12 @@
   background: transparent; border: 1px dashed rgba(239,230,212,.2); border-radius: 6px; padding: 7px 9px;
 }
 .admin-item__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
+/* Todos los controles de la tarjeta con la misma altura, alineados con la fila del enlace */
+.admin-item__link input, .admin-item__actions select, .admin-btn-small { height: 38px; box-sizing: border-box; }
+.admin-btn-small { display: inline-flex; align-items: center; justify-content: center; }
 .admin-item__actions select {
   font: inherit; font-size: 12px; color: var(--text); background: #151412;
-  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 9px 10px;
+  border: 1px solid rgba(239,230,212,.2); border-radius: 6px; padding: 0 10px;
 }
 .admin-btn-small {
   font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
