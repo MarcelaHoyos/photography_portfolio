@@ -12,7 +12,7 @@ Mientras falte una, la página muestra un recuadro con el nombre del archivo que
 | Viajes | `viajes-01.jpg` … `viajes-06.jpg` |
 | Mascotas | `mascotas-01.jpg` … `mascotas-24.jpg` (ya hay 8; la próxima es mascotas-09) (hasta 24; sube en orden y aparecen solas, completas y sin recorte) |
 | Retrato | `retrato-01.jpg` … `retrato-06.jpg` (la 06 es la vertical grande de la derecha) |
-| Conciertos | `conciertos-01.jpg` … `conciertos-24.jpg` (ya hay 6; la próxima es conciertos-07. Hasta 24; sube en orden y aparecen solas, completas y sin recorte) |
+| Conciertos | `conciertos-01.jpg` … `conciertos-24.jpg` (ya hay 5; la próxima es conciertos-06. Hasta 24; sube en orden y aparecen solas, completas y sin recorte) |
 | Producto | `producto-01.jpg` … `producto-09.jpg` |
 | Contacto | `contacto.jpg` |
 
