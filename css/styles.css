@@ -173,13 +173,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: #222; font-size: 18px; padding: 10px 0 6px;
 }
 .about__card .photo { aspect-ratio: 4 / 4.2; }
+.about__text .display { margin-bottom: 24px; }
 .card__name {
   display: block; font-family: var(--font-display); text-transform: uppercase;
   color: #3a2d22; font-size: clamp(28px, 3vw, 40px); line-height: 1; padding: 10px 0 12px;
 }
-.facts { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 22px; font-size: 12px; }
-.facts b { text-transform: uppercase; font-weight: 700; color: #fff; }
-.facts span { color: var(--accent); text-transform: uppercase; }
 
 /* ---------- 03 Highlights ---------- */
 .highlights {
